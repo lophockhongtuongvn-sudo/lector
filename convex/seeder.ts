@@ -131,8 +131,8 @@ export const seed100Guides = mutation({
             userId = firstUser._id;
         } else {
             userId = await ctx.db.insert("users", {
-                name: "Hệ thống DogGuide",
-                email: "system@dogguide.app",
+                name: "Hệ thống Lector",
+                email: "system@lector.app",
             });
         }
 
@@ -189,14 +189,14 @@ export const seed50Dogs = mutation({
     args: {},
     handler: async (ctx) => {
         let userId;
-        const systemUser = await ctx.db.query("users").filter(q => q.eq(q.field("email"), "system_dogs@dogguide.app")).first();
+        const systemUser = await ctx.db.query("users").filter(q => q.eq(q.field("email"), "system_dogs@lector.app")).first();
 
         if (systemUser) {
             userId = systemUser._id;
         } else {
             userId = await ctx.db.insert("users", {
                 name: "Cộng đồng Yêu Cún",
-                email: "system_dogs@dogguide.app",
+                email: "system_dogs@lector.app",
             });
         }
 
@@ -205,7 +205,8 @@ export const seed50Dogs = mutation({
             const name = DOG_NAMES[i % DOG_NAMES.length] + (i >= DOG_NAMES.length ? ` ${Math.floor(i / DOG_NAMES.length) + 1}` : "");
             const breed = BREEDS[Math.floor(Math.random() * BREEDS.length)];
             const age = Math.floor(Math.random() * 12) + 1;
-            const points = Math.floor(Math.random() * 490) + 10; // 10 to 500 XP
+            const points = Math.floor(Math.random() * 950) + 50; // 50 to 1000 points
+            const league = Math.floor(i / 5); // Distribute across leagues (5 dogs per league for 10 leagues)
 
             await ctx.db.insert("dogs", {
                 name,
@@ -213,11 +214,78 @@ export const seed50Dogs = mutation({
                 age,
                 ownerId: userId,
                 points,
+                league: league > 9 ? 9 : league,
                 bio: `Một chú chó ${breed} cực kỳ năng động và ham học hỏi!`,
                 createdAt: Date.now() - Math.floor(Math.random() * 1000000000),
             });
             count++;
         }
-        return `Successfully seeded ${count} dogs for the leaderboard!`;
+        return `Successfully seeded ${count} dogs across all leagues!`;
+    }
+});
+
+const QUIZ_TOPICS = [
+    { title: "Hiểu về khẩu phần ăn của {breed}", desc: "Những thức ăn nên và không nên cho {breed} ăn hàng ngày." },
+    { title: "Ngôn ngữ cơ thể {breed}", desc: "Nhận biết các dấu hiệu vui, buồn, sợ hãi từ {breed} nhà bạn." },
+    { title: "Bài tập sức khỏe cho {breed}", desc: "Kiểm tra kiến thức về nhu cầu vận động của giống {breed}." },
+    { title: "Huấn luyện vâng lời {breed}", desc: "Phương pháp tốt nhất để đào tạo {breed} tuân thủ lệnh cơ bản." },
+    { title: "Chăm sóc lông {breed} mùa rụng", desc: "Bí quyết giữ nhà cửa sạch sẽ khi nuôi {breed}." },
+    { title: "Phòng bệnh phổ biến ở {breed}", desc: "Những rủi ro sức khỏe đặc trưng của giống r{breed}." }
+];
+
+const RANDOM_QUESTIONS = [
+    { text: "Nhiệt độ cơ thể bình thường của chó là bao nhiêu?", options: ["37.0 - 38.0°C", "38.3 - 39.2°C", "36.5 - 37.5°C", "39.5 - 40.5°C"], ans: 1, exp: "Nhiệt độ cơ thể chó cao hơn người một chút, trung bình từ 38.3 đến 39.2 độ C." },
+    { text: "Chó tiết mồ hôi chủ yếu qua đâu?", options: ["Lưỡi", "Miệng", "Đệm bàn chân", "Da"], ans: 2, exp: "Chó làm mát cơ thể bằng cách thở hổn hển, nhưng tuyến mồ hôi thực sự nằm ở đệm bàn chân của chúng." },
+    { text: "Giác quan nào của chó phát triển mạnh nhất?", options: ["Thị giác", "Thính giác", "Khứu giác", "Vị giác"], ans: 2, exp: "Khứu giác của chó nhạy cảm hơn con người từ 10.000 đến 100.000 lần." },
+    { text: "Có nên dùng dầu gội của người để tắm cho chó không?", options: ["Có, rất tốt", "Không bao giờ", "Thỉnh thoảng dùng tạm", "Tùy loại dầu gội"], ans: 1, exp: "Da chó có độ pH khác da người. Dầu gội người có thể gây kích ứng và làm hỏng lớp dầu tự nhiên trên lông chó." },
+    { text: "Trái cây nào sau đây an toàn cho chó?", options: ["Táo (bỏ hạt)", "Nho", "Bơ", "Cherry"], ans: 0, exp: "Táo không hạt rất tốt cho chó, trong khi nho, bơ và cherry lại chứa các chất độc hại với chúng." },
+    { text: "Tại sao nên tiêm phòng dại định kỳ cho chó?", options: ["Để lông đẹp hơn", "Vì quy định bắt buộc của thú y", "Bảo vệ chó và cộng đồng khỏi bệnh tử vong", "Giúp chó ăn ngoan hơn"], ans: 2, exp: "Dại là căn bệnh vô phương cứu chữa và có thể lây sang người, tiêm phòng dại là bắt buộc." }
+];
+
+export const seed50Quizzes = mutation({
+    args: {},
+    handler: async (ctx) => {
+        let userId;
+        const systemUser = await ctx.db.query("users").filter(q => q.eq(q.field("email"), "system_quizzes@lector.app")).first();
+
+        if (systemUser) {
+            userId = systemUser._id;
+        } else {
+            userId = await ctx.db.insert("users", {
+                name: "Quiz Master Lector",
+                email: "system_quizzes@lector.app",
+            });
+        }
+
+        let count = 0;
+        for (let i = 0; i < 50; i++) {
+            const breed = BREEDS[Math.floor(Math.random() * BREEDS.length)];
+            const topic = QUIZ_TOPICS[Math.floor(Math.random() * QUIZ_TOPICS.length)];
+            const title = topic.title.replace(/{breed}/g, breed);
+            if (i > 10) { title.concat(` - Cấp độ ${Math.floor(i / 10)}`) }
+
+            const description = topic.desc.replace(/{breed}/g, breed);
+
+            // Generate 3-5 random questions from the pool
+            const numQuestions = Math.floor(Math.random() * 3) + 3;
+            const shuffledQuestions = [...RANDOM_QUESTIONS].sort(() => 0.5 - Math.random());
+            const selectedQuestions = shuffledQuestions.slice(0, numQuestions).map(q => ({
+                text: q.text,
+                options: q.options,
+                correctAnswerIndex: q.ans,
+                explanation: q.exp,
+            }));
+
+            await ctx.db.insert("quizzes", {
+                title: i === 0 ? "Quiz Test Sơ Cấp (Ví dụ)" : `${title} (${i})`,
+                description,
+                authorId: userId,
+                authorName: "Quiz Master",
+                questions: selectedQuestions,
+                createdAt: Date.now() - Math.floor(Math.random() * 500000000),
+            });
+            count++;
+        }
+        return `Successfully seeded ${count} quizzes!`;
     }
 });

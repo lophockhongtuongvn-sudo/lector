@@ -6,6 +6,8 @@ import { Leaderboard } from "./Leaderboard";
 import { DogProfiles } from "./DogProfiles";
 import { CareTracker } from "./CareTracker";
 
+import { Button } from "@/components/ui/button";
+
 export function DogDashboard() {
     const [activeTab, setActiveTab] = useState<'leaderboard' | 'profiles' | 'care'>('profiles');
 
@@ -13,34 +15,28 @@ export function DogDashboard() {
         <div className="space-y-6">
             <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm">
                 <h2 className="text-2xl font-bold text-gray-800">Khu Quản Lý Chó 🐾</h2>
-                <div className="flex bg-gray-100 p-1 rounded-lg">
-                    <button
+                <div className="flex bg-gray-100 p-1 rounded-lg gap-1">
+                    <Button
+                        variant={activeTab === 'profiles' ? 'default' : 'ghost'}
                         onClick={() => setActiveTab('profiles')}
-                        className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'profiles'
-                                ? 'bg-white text-blue-600 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
-                            }`}
+                        className={activeTab === 'profiles' ? 'bg-white text-blue-600 shadow-sm hover:bg-white' : ''}
                     >
                         Hồ sơ chó
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant={activeTab === 'leaderboard' ? 'default' : 'ghost'}
                         onClick={() => setActiveTab('leaderboard')}
-                        className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'leaderboard'
-                                ? 'bg-white text-blue-600 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
-                            }`}
+                        className={activeTab === 'leaderboard' ? 'bg-white text-blue-600 shadow-sm hover:bg-white' : ''}
                     >
                         Bảng xếp hạng
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant={activeTab === 'care' ? 'default' : 'ghost'}
                         onClick={() => setActiveTab('care')}
-                        className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'care'
-                                ? 'bg-white text-blue-600 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
-                            }`}
+                        className={activeTab === 'care' ? 'bg-white text-blue-600 shadow-sm hover:bg-white' : ''}
                     >
                         Chăm sóc
-                    </button>
+                    </Button>
                 </div>
             </div>
 

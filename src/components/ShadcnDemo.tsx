@@ -6,7 +6,7 @@ export function ShadcnDemo() {
         <div className="p-8 flex justify-center">
             <Card className="w-[350px] shadow-lg border-blue-100">
                 <CardHeader>
-                    <CardTitle className="text-blue-600">DogGuide UI</CardTitle>
+                    <CardTitle className="text-black">Lector UI</CardTitle>
                     <CardDescription>Kiểm tra giao diện shadcn/ui đã cài đặt.</CardDescription>
                 </CardHeader>
                 <CardContent>

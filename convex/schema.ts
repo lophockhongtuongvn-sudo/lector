@@ -92,12 +92,21 @@ const applicationTables = {
     weight: v.optional(v.number()),
     ownerId: v.id("users"),
     points: v.number(), // For leaderboard
+    league: v.number(), // 0: Đồng, 1: Bạc, 2: Vàng, 3: Bạch Kim, 4: Ngọc, 5: Ngọc Lục Bảo, 6: Kim Cương, 7: Cao Thủ, 8: Đại Cao Thủ, 9: Thách Đấu
     photoId: v.optional(v.id("_storage")),
     bio: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index("by_owner", ["ownerId"])
-    .index("by_points", ["points"]),
+    .index("by_points", ["points"])
+    .index("by_league_points", ["league", "points"]),
+
+  leagueSeasons: defineTable({
+    seasonNumber: v.number(),
+    startedAt: v.number(),
+    endsAt: v.number(),
+    isProcessed: v.boolean(),
+  }).index("by_season", ["seasonNumber"]),
 
   careTasks: defineTable({
     dogId: v.id("dogs"),
@@ -121,6 +130,22 @@ const applicationTables = {
   })
     .index("by_guide_user", ["guideId", "userId"])
     .index("by_dog", ["dogId"]),
+
+  quizzes: defineTable({
+    title: v.string(),
+    description: v.string(),
+    authorId: v.id("users"), // Reference to auth users table
+    authorName: v.string(),
+    questions: v.array(v.object({
+      text: v.string(),
+      options: v.array(v.string()),
+      correctAnswerIndex: v.number(),
+      explanation: v.string(),
+    })),
+    createdAt: v.number(),
+  })
+    .index("by_author", ["authorId"])
+    .index("by_created", ["createdAt"]),
 };
 
 export default defineSchema({

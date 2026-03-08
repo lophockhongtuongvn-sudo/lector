@@ -43,9 +43,9 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="shadow-2xl border-zinc-800 bg-zinc-950/50 backdrop-blur-sm">
+      <Card className="shadow-2xl border-gray-200 bg-white">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold text-white">
+          <CardTitle className="text-3xl font-bold text-zinc-950">
             {flow === "signIn" ? "Đăng Nhập" : "Đăng Ký"}
           </CardTitle>
           <CardDescription>
@@ -73,35 +73,15 @@ export function LoginForm({
                 </div>
                 <Input id="password" name="password" type="password" required />
               </div>
-              <Button type="submit" className="w-full bg-white text-black hover:bg-zinc-200 font-bold" disabled={submitting}>
+              <Button type="submit" className="w-full bg-zinc-950 text-white hover:bg-black font-bold" disabled={submitting}>
                 {flow === "signIn" ? "Đăng Nhập" : "Đăng Ký"}
-              </Button>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
-                    Hoặc
-                  </span>
-                </div>
-              </div>
-
-              <Button
-                variant="outline"
-                type="button"
-                className="w-full border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:text-white"
-                onClick={() => void signIn("anonymous")}
-              >
-                Tiếp tục với khách (Ẩn danh)
               </Button>
             </div>
             <div className="mt-4 text-center text-sm">
               {flow === "signIn" ? "Chưa có tài khoản? " : "Đã có tài khoản? "}
               <button
                 type="button"
-                className="underline underline-offset-4 font-semibold text-zinc-300 hover:text-white"
+                className="underline underline-offset-4 font-semibold text-zinc-600 hover:text-black"
                 onClick={() => setFlow(flow === "signIn" ? "signUp" : "signIn")}
               >
                 {flow === "signIn" ? "Đăng ký ngay" : "Đăng nhập ngay"}
@@ -110,6 +90,6 @@ export function LoginForm({
           </form>
         </CardContent>
       </Card>
-    </div>
+    </div >
   )
 }

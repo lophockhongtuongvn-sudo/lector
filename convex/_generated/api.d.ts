@@ -11,9 +11,12 @@
 import type * as auth from "../auth.js";
 import type * as care from "../care.js";
 import type * as comments from "../comments.js";
+import type * as debug from "../debug.js";
 import type * as dogs from "../dogs.js";
 import type * as guides from "../guides.js";
 import type * as http from "../http.js";
+import type * as migrations from "../migrations.js";
+import type * as quizzes from "../quizzes.js";
 import type * as router from "../router.js";
 import type * as seeder from "../seeder.js";
 import type * as users from "../users.js";
@@ -28,9 +31,12 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   care: typeof care;
   comments: typeof comments;
+  debug: typeof debug;
   dogs: typeof dogs;
   guides: typeof guides;
   http: typeof http;
+  migrations: typeof migrations;
+  quizzes: typeof quizzes;
   router: typeof router;
   seeder: typeof seeder;
   users: typeof users;

@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { toast } from "sonner";
 import { Id } from "../../../convex/_generated/dataModel";
+import { Button } from "@/components/ui/button";
 
 export function CareTracker() {
     const dogs = useQuery(api.dogs.getDogs);
@@ -50,13 +51,13 @@ export function CareTracker() {
                         <p className="text-sm text-gray-600">Theo dõi chăm sóc hàng ngày cho các bé chó.</p>
                     </div>
                 </div>
-                <button
+                <Button
                     onClick={() => setIsAdding(!isAdding)}
                     disabled={!dogs || dogs.length === 0}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    variant={isAdding ? "outline" : "default"}
                 >
                     {isAdding ? "Hủy" : "+ Lên lịch"}
-                </button>
+                </Button>
             </div>
 
             {isAdding && (
@@ -115,12 +116,12 @@ export function CareTracker() {
                             </select>
                         </div>
                     </div>
-                    <button
+                    <Button
                         type="submit"
-                        className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium transition"
+                        className="w-full"
                     >
                         Lưu nhiệm vụ
-                    </button>
+                    </Button>
                 </form>
             )}
 
@@ -140,20 +141,22 @@ export function CareTracker() {
                         <div
                             key={task._id}
                             className={`group flex items-center justify-between p-4 rounded-xl border transition-all ${task.isCompleted
-                                    ? "bg-gray-50 border-gray-200 opacity-75"
-                                    : "bg-white border-blue-100 hover:border-blue-300 shadow-sm"
+                                ? "bg-gray-50 border-gray-200 opacity-75"
+                                : "bg-white border-blue-100 hover:border-blue-300 shadow-sm"
                                 }`}
                         >
                             <div className="flex items-center space-x-4">
-                                <button
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
                                     onClick={() => toggleTask({ taskId: task._id })}
-                                    className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-colors ${task.isCompleted
-                                            ? "bg-green-500 border-green-500 text-white"
-                                            : "border-gray-300 hover:border-blue-500"
+                                    className={`w-8 h-8 rounded-full border-2 flex items-center justify-center p-0 ${task.isCompleted
+                                        ? "bg-green-500 border-green-500 text-white hover:bg-green-600 hover:text-white"
+                                        : "border-gray-300 hover:border-blue-500 hover:bg-white"
                                         }`}
                                 >
                                     {task.isCompleted && "✓"}
-                                </button>
+                                </Button>
                                 <div>
                                     <h4 className={`font-bold ${task.isCompleted ? "text-gray-500 line-through" : "text-gray-800"}`}>
                                         {task.title}
@@ -168,14 +171,16 @@ export function CareTracker() {
                                     </div>
                                 </div>
                             </div>
-                            <button
+                            <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => {
                                     if (confirm("Xóa nhiệm vụ này?")) deleteTask({ taskId: task._id });
                                 }}
-                                className="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                                className="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100"
                             >
                                 ✕
-                            </button>
+                            </Button>
                         </div>
                     ))}
                 </div>

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { toast } from "sonner";
+import { LEAGUES } from "../../lib/leagues";
+import { Button } from "@/components/ui/button";
 
 export function DogProfiles() {
     const dogs = useQuery(api.dogs.getDogs);
@@ -32,12 +34,12 @@ export function DogProfiles() {
         <div className="space-y-8">
             <div className="flex justify-between items-center">
                 <h3 className="text-xl font-semibold text-gray-800">Danh sách chó của tôi</h3>
-                <button
+                <Button
                     onClick={() => setIsAdding(!isAdding)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+                    variant={isAdding ? "outline" : "default"}
                 >
                     {isAdding ? "Hủy" : "+ Thêm chó mới"}
-                </button>
+                </Button>
             </div>
 
             {isAdding && (
@@ -83,12 +85,12 @@ export function DogProfiles() {
                             rows={3}
                         />
                     </div>
-                    <button
+                    <Button
                         type="submit"
-                        className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium transition"
+                        className="w-full"
                     >
                         Lưu hồ sơ
-                    </button>
+                    </Button>
                 </form>
             )}
 
@@ -104,39 +106,52 @@ export function DogProfiles() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {dogs.map((dog) => (
-                        <div key={dog._id} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition group relative">
-                            <div className="flex items-center space-x-4">
-                                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-3xl">
-                                    🐕
-                                </div>
-                                <div>
-                                    <h4 className="text-lg font-bold text-gray-800">{dog.name}</h4>
-                                    <p className="text-sm text-gray-500">{dog.breed} • {dog.age} tuổi</p>
-                                    <div className="mt-1 flex items-center space-x-2">
-                                        <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full font-medium">
-                                            ⭐ {dog.points} điểm
-                                        </span>
+                    {dogs.map((dog) => {
+                        const leagueInfo = LEAGUES[dog.league || 0];
+                        return (
+                            <div key={dog._id} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all group relative overflow-hidden">
+                                {isAdding && <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10" />}
+                                <div className={`absolute top-0 right-0 w-24 h-24 ${leagueInfo.bg} opacity-10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110`} />
+
+                                <div className="flex items-center space-x-4 relative z-0">
+                                    <div className={`w-16 h-16 ${leagueInfo.bg} rounded-2xl flex items-center justify-center text-4xl shadow-inner border ${leagueInfo.border}`}>
+                                        {leagueInfo.icon}
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="flex items-center justify-between">
+                                            <h4 className="text-xl font-black text-zinc-900">{dog.name}</h4>
+                                            <div className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${leagueInfo.bg} ${leagueInfo.color} border ${leagueInfo.border}`}>
+                                                {leagueInfo.name}
+                                            </div>
+                                        </div>
+                                        <p className="text-sm text-gray-500 font-medium">{dog.breed} • {dog.age} tuổi</p>
+                                        <div className="mt-2 flex items-center space-x-2">
+                                            <span className="text-xs bg-zinc-900 text-white px-2.5 py-1 rounded-lg font-bold shadow-sm">
+                                                ⭐ {dog.points} XP TUẦN
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
+                                {dog.bio && (
+                                    <p className="mt-4 text-sm text-gray-600 line-clamp-2 italic relative z-0">
+                                        "{dog.bio}"
+                                    </p>
+                                )}
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => {
+                                        if (confirm("Bạn có chắc muốn xóa hồ sơ này?")) {
+                                            deleteDog({ dogId: dog._id });
+                                        }
+                                    }}
+                                    className="absolute top-4 right-4 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 p-0 h-8 w-8"
+                                >
+                                    ✕
+                                </Button>
                             </div>
-                            {dog.bio && (
-                                <p className="mt-4 text-sm text-gray-600 line-clamp-2 italic">
-                                    "{dog.bio}"
-                                </p>
-                            )}
-                            <button
-                                onClick={() => {
-                                    if (confirm("Bạn có chắc muốn xóa hồ sơ này?")) {
-                                        deleteDog({ dogId: dog._id });
-                                    }
-                                }}
-                                className="absolute top-4 right-4 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </div>

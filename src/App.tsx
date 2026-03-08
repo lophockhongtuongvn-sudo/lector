@@ -12,8 +12,11 @@ import { Button } from "@/components/ui/button";
 import { TokenDisplay } from "./components/TokenDisplay";
 import { Id } from "../convex/_generated/dataModel";
 
+import { LandingPage } from "./components/LandingPage";
+import { DogQuiz } from "./components/DogQuiz";
+
 export default function App() {
-  const [currentView, setCurrentView] = useState<'home' | 'create' | 'guide' | 'management'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'create' | 'guide' | 'management' | 'quiz'>('home');
   const [selectedGuideId, setSelectedGuideId] = useState<Id<"guides"> | null>(null);
 
   const currentUser = useQuery(api.users.viewer);
@@ -35,89 +38,84 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground dark">
-      <header className="sticky top-0 z-10 bg-card/80 backdrop-blur-md shadow-sm border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={handleBackToHome}
-                className="text-2xl font-bold text-blue-400 hover:text-blue-300"
-              >
-                🐕 DogGuide
-              </button>
-              <nav className="hidden md:flex space-x-2">
-                <Button
-                  variant={currentView === 'home' ? 'default' : 'ghost'}
-                  onClick={handleBackToHome}
-                  className={currentView === 'home' ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'text-muted-foreground hover:text-foreground'}
-                >
-                  Huấn luyện
-                </Button>
-                <Authenticated>
-                  <Button
-                    variant={currentView === 'management' ? 'default' : 'ghost'}
-                    onClick={() => setCurrentView('management')}
-                    className={currentView === 'management' ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'text-muted-foreground hover:text-foreground'}
-                  >
-                    Quản lý chó
-                  </Button>
-                  <Button
-                    variant={currentView === 'create' ? 'default' : 'ghost'}
-                    onClick={() => setCurrentView('create')}
-                    className={currentView === 'create' ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'text-muted-foreground hover:text-foreground'}
-                  >
-                    Viết Guide
-                  </Button>
-                </Authenticated>
-              </nav>
-            </div>
+    <div className="min-h-screen bg-white text-gray-900 font-sans">
+      <Unauthenticated>
+        <LandingPage />
+      </Unauthenticated>
 
-            <div className="flex items-center space-x-4">
-              <Authenticated>
-                <TokenDisplay user={currentUser} />
-              </Authenticated>
-              <SignOutButton />
+      <Authenticated>
+        <div className="bg-gray-50 min-h-screen">
+          <header className="sticky top-0 z-10 bg-white shadow-sm border-b border-gray-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-between items-center h-24">
+                <div className="flex items-center space-x-4">
+                  <button
+                    onClick={handleBackToHome}
+                    className="flex items-center space-x-3 text-3xl font-bold text-black hover:opacity-80 transition-opacity"
+                  >
+                    <img src="/logo.png" alt="Lector Logo" className="w-24 h-24 object-contain" />
+                    <span>Lector</span>
+                  </button>
+                  <nav className="hidden md:flex space-x-2">
+                    <Button
+                      variant={currentView === 'home' ? 'default' : 'ghost'}
+                      onClick={handleBackToHome}
+                    >
+                      Huấn luyện
+                    </Button>
+                    <Button
+                      variant={currentView === 'management' ? 'default' : 'ghost'}
+                      onClick={() => setCurrentView('management')}
+                    >
+                      Quản lý chó
+                    </Button>
+                    <Button
+                      variant={currentView === 'create' ? 'default' : 'ghost'}
+                      onClick={() => setCurrentView('create')}
+                    >
+                      Viết Guide
+                    </Button>
+                    <Button
+                      variant={currentView === 'quiz' ? 'default' : 'ghost'}
+                      onClick={() => setCurrentView('quiz')}
+                    >
+                      Quiz Chó
+                    </Button>
+                  </nav>
+                </div>
+
+                <div className="flex items-center space-x-4">
+                  <TokenDisplay user={currentUser} />
+                  <SignOutButton />
+                </div>
+              </div>
             </div>
-          </div>
+          </header>
+
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {currentView === 'home' && (
+              <HomePage onViewGuide={handleViewGuide} />
+            )}
+            {currentView === 'management' && (
+              <DogDashboard />
+            )}
+            {currentView === 'create' && (
+              <CreateGuide onSuccess={handleBackToHome} />
+            )}
+            {currentView === 'quiz' && (
+              <DogQuiz />
+            )}
+            {currentView === 'guide' && selectedGuideId && (
+              <GuideDetail
+                guideId={selectedGuideId}
+                onBack={handleBackToHome}
+              />
+            )}
+          </main>
         </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Unauthenticated>
-          <div className="max-w-md mx-auto">
-            <div className="text-center mb-8">
-              <h1 className="text-4xl font-bold text-white mb-4">
-                Chào mừng tới DogGuide
-              </h1>
-              <p className="text-lg text-gray-400">
-                Nguồn tài nguyên toàn diện để huấn luyện và chăm sóc cún cưng
-              </p>
-            </div>
-            <LoginForm />
-          </div>
-        </Unauthenticated>
-
-        <Authenticated>
-          {currentView === 'home' && (
-            <HomePage onViewGuide={handleViewGuide} />
-          )}
-          {currentView === 'management' && (
-            <DogDashboard />
-          )}
-          {currentView === 'create' && (
-            <CreateGuide onSuccess={handleBackToHome} />
-          )}
-          {currentView === 'guide' && selectedGuideId && (
-            <GuideDetail
-              guideId={selectedGuideId}
-              onBack={handleBackToHome}
-            />
-          )}
-        </Authenticated>
-      </main>
+      </Authenticated >
 
       <Toaster />
-    </div>
+    </div >
   );
 }
